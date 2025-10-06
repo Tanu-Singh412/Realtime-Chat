@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Application</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        ul.myUl {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            margin-bottom: 5px;
+        }
+        input.myInput {
+            width: 80%;
+            padding: 8px;
+            margin-right: 5px;
+        }
+        input[type="submit"] {
+            padding: 8px 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to the Chat Application</h1>
+    <ul class="myUl">
+        <li><strong>User1:</strong> Hello!</li>
+    </ul>
+    <form class="myForm">
+        <input type="text" placeholder="Enter your message here..." class="myInput" required/>
+        <input type="submit" value="Send" />
+    </form>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+        const ul = document.querySelector('.myUl');
+        const form = document.querySelector('.myForm');
+        const input = document.querySelector('.myInput');
+
+        // Utility function to safely add messages
+        function addMessage(msg) {
+            const li = document.createElement('li');
+            li.textContent = msg; // prevents XSS attacks
+            ul.appendChild(li);
+            ul.scrollTop = ul.scrollHeight; // auto scroll
+        }
+
+        // Listen for incoming messages
+        socket.on('chat message', (payload) => {
+            console.log('Message received:', payload);
+            addMessage(payload);
+        });
+
+        // Handle form submission
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const msg = input.value.trim();
+            if (!msg) return; // do not send empty messages
+            socket.emit('chat message', msg);
+            input.value = '';
+            input.focus();
+        });
+
+        // Optional: send message on Enter key
+        input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') form.dispatchEvent(new Event('submit'));
+        });
+    </script>
+</body>
+</html>
